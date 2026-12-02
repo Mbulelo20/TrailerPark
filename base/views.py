@@ -1,21 +1,53 @@
 from django.shortcuts import render
 from API import api
 # Create your views here.
-data = []
 
-    
+
 def index(request):
-    global data
     data = api.discover_movies()
-    
-    context = {"img":data["results"][0]["backdrop_path"]}
+
+    results = data.get("results", []) if isinstance(data, dict) else []
+
+    context = {
+        "img": results[0].get("backdrop_path") if results else None
+    }
+
     return render(request, "index.html", context)
 
 def get_all(request):
-    
-    global data
-    # print(data)
-    context = {"img":data["results"][9]["backdrop_path"], "results": data["results"]}
+    try:
+        page = int(request.GET.get("page", 1))
+    except ValueError:
+        page = 1
+    page = min(max(page, 1), 500)
+
+    data = api.discover_movies(page=page)
+    if not isinstance(data, dict):
+        data = {}
+
+    total_pages = data.get("total_pages", page)
+    if not isinstance(total_pages, int):
+        total_pages = page
+    total_pages = min(max(total_pages, 1), 500)
+
+    current_page = min(page, total_pages)
+    if current_page != page:
+        data = api.discover_movies(page=current_page)
+        if not isinstance(data, dict):
+            data = {}
+
+    results = data.get("results", []) if isinstance(data, dict) else []
+    image_result = results[9] if len(results) > 9 else (results[0] if results else {})
+    context = {
+        "img": image_result.get("backdrop_path"),
+        "results": results,
+        "current_page": current_page,
+        "total_pages": total_pages,
+        "has_previous": current_page > 1,
+        "has_next": current_page < total_pages,
+        "previous_page": current_page - 1,
+        "next_page": current_page + 1,
+    }
     return render(request, "BrowseMovies.html", context)
 
 def review(request):
@@ -28,31 +60,29 @@ def favorites(request):
 def search_movie(request):
     movie_name = request.POST.get('movie_name', '') 
 
-    results = api.search(movie_name)['results']
-    if len(results) > 0:
-        context = {"img":results[0]["backdrop_path"], "results": results, "movie_name": movie_name}
-    else:
-        context = {"not_found": True}
+    data = api.search(movie_name)
+    results = data.get("results", []) if isinstance(data, dict) else []
+    context = {
+        "img": results[0].get("backdrop_path") if results else None,
+        "results": results,
+        "movie_name": movie_name,
+        "not_found": not results,
+    }
     return render(request, "Movies.html", context)
-
-    # results = api.search(movie_name)['results']
-    # results
-    # context = {"img":results[0]["backdrop_path"], "results": results, "movie_name": movie_name}
-    # return render(request, "Movies.html", context)
 
 def movie_item(request, id, link=""):
     print(id)
     movieItem = api.findMovie(id)
-    videos = movieItem['videos']['results']
+    videos = movieItem.get('videos', {}).get('results', [])
     trailers = []
 
     # if request.method == "POST":
     print(videos)
     for i in videos:
         # print(i['type'])
-        if i['type'] == 'Trailer' or i['type'] == 'Teaser':
+        if i.get('type') == 'Trailer' or i.get('type') == 'Teaser':
             trailers.append(i)
-    trailer = videos[0]['key']
+    trailer = videos[0].get('key') if videos else None
     if len(link) > 0:
         trailer = link
     context = {"movie_item": movieItem, "trailers": trailers[:5], "defaultTrailer": trailer}

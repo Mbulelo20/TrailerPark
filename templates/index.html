@@ -4,91 +4,415 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway">
-    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <meta name="theme-color" content="#090b10">
+    <title>TrailerPark | Find your next favorite film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <title>TrailerPark</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "DM Sans", sans-serif;
+            background: #090b10;
+            color: #f7f7f8;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: #090b10;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .hero {
+            position: relative;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+            overflow: hidden;
+            isolation: isolate;
+            background:
+                radial-gradient(ellipse at 70% 40%, rgba(86, 45, 37, 0.3), transparent 45%),
+                linear-gradient(135deg, #171820, #090b10 72%);
+        }
+
+        .hero-backdrop {
+            position: absolute;
+            z-index: -2;
+            inset: 0;
+            background-position: center 38%;
+            background-size: cover;
+            opacity: 0.5;
+            transform: scale(1.02);
+        }
+
+        .hero::after {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(9, 11, 16, 0.94) 0%, rgba(9, 11, 16, 0.72) 48%, rgba(9, 11, 16, 0.26) 100%),
+                linear-gradient(0deg, #090b10 0%, transparent 36%, rgba(9, 11, 16, 0.2) 100%);
+            content: "";
+        }
+
+        .site-header {
+            display: flex;
+            width: min(1180px, calc(100% - 64px));
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 auto;
+            padding: 28px 0;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: "Manrope", sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f4b942;
+            font-size: 16px;
+        }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .site-nav a {
+            transition: color 160ms ease;
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus-visible {
+            color: #f4b942;
+        }
+
+        .site-nav .nav-browse {
+            padding: 10px 17px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 999px;
+            color: #fff;
+        }
+
+        .site-nav .nav-browse:hover,
+        .site-nav .nav-browse:focus-visible {
+            border-color: #f4b942;
+        }
+
+        .hero-content {
+            width: min(1180px, calc(100% - 64px));
+            flex: 1;
+            align-self: center;
+            margin: 0 auto;
+            padding: clamp(70px, 12vh, 132px) 0 110px;
+            animation: arrive 700ms ease both;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0 0 22px;
+            color: #f4b942;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 28px;
+            height: 1px;
+            background: currentColor;
+            content: "";
+        }
+
+        h1 {
+            max-width: 850px;
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(48px, 8vw, 94px);
+            font-weight: 800;
+            letter-spacing: -0.075em;
+            line-height: 0.99;
+        }
+
+        h1 span {
+            color: #f4b942;
+        }
+
+        .intro {
+            max-width: 500px;
+            margin: 24px 0 34px;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: clamp(15px, 1.6vw, 18px);
+            line-height: 1.7;
+        }
+
+        .search-form {
+            display: flex;
+            width: min(100%, 560px);
+            align-items: center;
+            gap: 10px;
+            padding: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.19);
+            border-radius: 14px;
+            background: rgba(18, 20, 26, 0.8);
+            box-shadow: 0 18px 55px rgba(0, 0, 0, 0.26);
+            backdrop-filter: blur(14px);
+        }
+
+        .search-icon {
+            padding-left: 12px;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 16px;
+        }
+
+        .search-form input[type="text"] {
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #fff;
+            font: inherit;
+            font-size: 15px;
+        }
+
+        .search-form input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.48);
+        }
+
+        .search-form:focus-within {
+            border-color: rgba(244, 185, 66, 0.8);
+            box-shadow: 0 0 0 3px rgba(244, 185, 66, 0.12), 0 18px 55px rgba(0, 0, 0, 0.26);
+        }
+
+        .search-form button {
+            flex: 0 0 auto;
+            min-height: 46px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 9px;
+            background: #f4b942;
+            color: #17130b;
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .search-form button:hover {
+            transform: translateY(-1px);
+            background: #ffd16b;
+        }
+
+        .search-form button:focus-visible,
+        .site-nav a:focus-visible,
+        .brand:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 4px;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .quick-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.055);
+            color: rgba(255, 255, 255, 0.87);
+            font-size: 13px;
+            font-weight: 600;
+            transition: border-color 160ms ease, background 160ms ease;
+        }
+
+        .quick-link i {
+            color: #f4b942;
+        }
+
+        .quick-link:hover {
+            border-color: rgba(244, 185, 66, 0.6);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .site-footer {
+            display: flex;
+            width: min(1180px, calc(100% - 64px));
+            align-self: center;
+            justify-content: space-between;
+            padding: 20px 0 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.48);
+            font-size: 12px;
+        }
+
+        .site-footer a:hover {
+            color: #fff;
+        }
+
+        @keyframes arrive {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .site-header,
+            .hero-content,
+            .site-footer {
+                width: min(100% - 36px, 520px);
+            }
+
+            .site-header {
+                flex-wrap: wrap;
+                padding: 20px 0;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .site-nav {
+                width: 100%;
+                gap: 14px;
+                justify-content: flex-start;
+                margin-top: 15px;
+                font-size: 12px;
+            }
+
+            .site-nav .nav-browse {
+                padding: 8px 11px;
+            }
+
+            .hero-content {
+                padding: 92px 0 78px;
+            }
+
+            .hero::after {
+                background:
+                    linear-gradient(90deg, rgba(9, 11, 16, 0.9), rgba(9, 11, 16, 0.52)),
+                    linear-gradient(0deg, #090b10 0%, transparent 55%);
+            }
+
+            .search-form {
+                gap: 6px;
+            }
+
+            .search-form button {
+                padding: 0 15px;
+            }
+
+            .site-footer {
+                gap: 14px;
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
-<style>
-    body,
-    h1 {
-        font-family: "Poppins", sans-serif
-    }
-
-    body,
-    html {
-        height: 100%
-    }
-
-    .bgimg {
-        background-image: url('https://image.tmdb.org/t/p/w500{{img}}');
-        min-height: 100%;
-        background-position: center;
-        background-size: cover;
-        filter: blur(8px);
-        -webkit-filter: blur(8px);
-    }
-
-    .bgimg::before {
-        content: "";
-        /* background: rgba(0, 0, 0, 0.831); */
-        /* Adjust the last value to control the darkness */
-        background: rgba(0, 0, 0, 0.747);
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        filter: blur(5px);
-        -webkit-filter: blur(5px);
-        /* Add this line to blur the background */
-        @media screen and (max-width: 420px) {
-        .bgimg {
-            background-attachment: scroll;
-        }
-
-        .inputField{
-            max-width: 20px;
-        }
-        /* Add more specific styles for smaller screens as needed */
-    }
-    }
-</style>
 
 <body>
-    <div class="bgimg w3-display-container "></div>
-    <div class="w3-animate-opacity w3-text-white w3-auto">
-       
-        <div class="w3-display-middle" >
-            <h1 class="w3-jumbo w3-animate-top" style="text-align: center; font-size: 68px;"><b>TRAILER<span><i class="fa fa-film"></i></span>PARK</b></h1>
-            <hr class="w3-border-grey" style="margin: auto; width: 40%">
-            <div  class="inputField" style="margin-top: 3em; text-align: center;" >
-                <form method="post" action="{% url 'search_movie' %}" >
-                    {% csrf_token %}
-                    <input type="text" name="movie_name"
-                        style="width: 35vw; background-color: rgba(255, 255, 255, 0.7); opacity: 0.7; padding-top: 0.3em; padding-bottom: 0.3em; border: none; padding-left: 1em; height: 46px; border-radius: 50px 0 0 50px; font-size: 24px;"
-                        required>
-                    <input type="submit" value="Search"
-                        style="text-align: center; width: 10vw;color: white; background-color: green; border: none; height: 46px; font-size: 24px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-top-right-radius: 50px; border-bottom-right-radius: 50px;">
-                </form>
+    <main class="hero">
+        <div class="hero-backdrop" aria-hidden="true"{% if img %} style="background-image: url('https://image.tmdb.org/t/p/original{{ img }}');"{% endif %}></div>
+
+        <header class="site-header">
+            <a class="brand" href="{% url 'index' %}" aria-label="TrailerPark home">
+                <span class="brand-icon"><i class="fa fa-film" aria-hidden="true"></i></span>
+                <span>TRAILERPARK</span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a class="nav-browse" href="{% url 'get_all' %}">Browse films</a>
+                <a href="{% url 'review' %}">Reviews</a>
+                <a href="{% url 'favorites' %}">Favorites</a>
+            </nav>
+        </header>
+
+        <section class="hero-content" aria-labelledby="hero-title">
+            <p class="eyebrow">Your next movie night starts here</p>
+            <h1 id="hero-title">Find your next<br><span>favorite film.</span></h1>
+            <p class="intro">Search the stories you love, discover something unexpected, and find your next great watch.</p>
+
+            <form class="search-form" method="post" action="{% url 'search_movie' %}" role="search">
+                {% csrf_token %}
+                <i class="fa fa-search search-icon" aria-hidden="true"></i>
+                <input type="text" name="movie_name" placeholder="Search movies by title..." aria-label="Movie title" required>
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="quick-links" aria-label="Explore TrailerPark">
+                <a class="quick-link" href="{% url 'get_all' %}"><i class="fa fa-compass" aria-hidden="true"></i> Discover movies</a>
+                <a class="quick-link" href="{% url 'favorites' %}"><i class="fa fa-heart" aria-hidden="true"></i> Your favorites</a>
             </div>
-            <div class="w3-display-container w3-padding-large"
-                style="text-align: center; margin-top: 1em;">
-                <!-- <div class="w3-bar w3-border w3-light-grey"> -->
-                <a href="/browse" class="w3-bar-item w3-button">Browse</a>
-                <a href="/review" class="w3-bar-item w3-button">Review</a>
-                <a href="/favorites" class="w3-bar-item w3-button">Favorites</a>
-            
-                <!-- </div> -->
-            </div>
-        </div>
-        
-        
-        <div class="w3-display-bottomleft w3-padding-large">
-            Powered by <a href="https://www.w3schools.com/w3css/default.asp" target="_blank">w3.css</a>
-        </div>
-    </div>
+        </section>
+
+        <footer class="site-footer">
+            <span>Made for people who love movies.</span>
+            <span>Movie data by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a></span>
+        </footer>
+    </main>
 </body>
 
 </html>

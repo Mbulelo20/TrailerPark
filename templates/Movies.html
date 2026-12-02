@@ -4,114 +4,555 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway">
-    <title>Results for {{movie_name}}</title>
-</head>
-<style>
-    body,
-    h1 {
-        font-family: "Poppins", sans-serif;
-    }
+    <meta name="theme-color" content="#090b10">
+    <title>{% if movie_name %}Results for {{ movie_name }}{% else %}Search movies{% endif %} | TrailerPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "DM Sans", sans-serif;
+            background: #090b10;
+            color: #f7f7f8;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
 
-    body,
-    html {
-        height: 100%;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .bgimg {
-        background-image: url('https://image.tmdb.org/t/p/w500{{img}}');
-        min-height: 100%;
-        background-position: center;
-        background-size: cover;
-        background-attachment: fixed;
-        position: relative;
-        
-    }
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: #090b10;
+        }
 
-    .bgimg::before {
-        content: "";
-        background-image: url('https://image.tmdb.org/t/p/w500{{img}}');
-        
-        min-height: 100%;
-        background-position: center;
-        background-size: cover;
-        background-attachment: fixed;
-        filter: blur(14px);
-        -webkit-filter: blur(14px);
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-    }
-    .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            position: relative;
+            min-height: 100vh;
+            isolation: isolate;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 75% 8%, rgba(86, 45, 37, 0.22), transparent 34%),
+                #090b10;
+        }
+
+        .backdrop {
+            position: absolute;
+            z-index: -2;
+            inset: 0 0 auto;
+            height: 620px;
+            background-position: center 35%;
+            background-size: cover;
+            opacity: 0.28;
+        }
+
+        .page::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(9, 11, 16, 0.28) 0, #090b10 520px);
+            content: "";
+            pointer-events: none;
+        }
+
+        .site-header,
+        .content,
+        .site-footer {
+            width: min(1180px, calc(100% - 64px));
+            margin: 0 auto;
+        }
+
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 26px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: "Manrope", sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f4b942;
+            font-size: 16px;
+        }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            color: rgba(255, 255, 255, 0.73);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .site-nav a {
+            transition: color 160ms ease;
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus-visible {
+            color: #f4b942;
+        }
+
+        .content {
+            padding: 66px 0 82px;
+        }
+
+        .intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 36px;
+            margin-bottom: 40px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 16px;
+            color: #f4b942;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.19em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 24px;
+            height: 1px;
+            background: currentColor;
+            content: "";
+        }
+
+        h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(40px, 6vw, 68px);
+            font-weight: 800;
+            letter-spacing: -0.07em;
+            line-height: 1.05;
+            overflow-wrap: anywhere;
+        }
+
+        .description {
+            max-width: 520px;
+            margin: 15px 0 0;
+            color: rgba(255, 255, 255, 0.66);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .search-form {
+            display: flex;
+            width: min(100%, 340px);
+            flex: 0 0 340px;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 7px 6px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            background: rgba(18, 20, 26, 0.75);
+            backdrop-filter: blur(12px);
+        }
+
+        .search-form i {
+            color: rgba(255, 255, 255, 0.52);
+        }
+
+        .search-form input {
+            width: 100%;
+            min-width: 0;
+            height: 40px;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #fff;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .search-form input::placeholder {
+            color: rgba(255, 255, 255, 0.48);
+        }
+
+        .search-form:focus-within {
+            border-color: rgba(244, 185, 66, 0.8);
+            box-shadow: 0 0 0 3px rgba(244, 185, 66, 0.12);
+        }
+
+        .search-form button {
+            flex: 0 0 auto;
+            min-height: 40px;
+            padding: 0 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #f4b942;
+            color: #17130b;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .search-form button:hover {
+            background: #ffd16b;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .result-count {
+            color: rgba(255, 255, 255, 0.52);
+            font-size: 13px;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 27px 20px;
+        }
+
+        .movie-card {
+            min-width: 0;
+        }
+
+        .poster-link {
+            position: relative;
+            display: block;
+            overflow: hidden;
+            aspect-ratio: 2 / 3;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 13px;
+            background: linear-gradient(145deg, #24252d, #13141a);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        }
+
+        .poster-link img {
+            display: block;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.747); /* Adjust the last value to control the darkness */
-            z-index: 0;
+            object-fit: cover;
+            transition: transform 280ms ease, filter 280ms ease;
         }
-    .grid-container {
-        display: grid;
-        grid-template-columns: auto auto auto auto;
-        justify-items: center;
-        column-gap: 4em;
-        row-gap: 2em;
-    }
 
-    .grid-item {
-        background-color: transparent;
-        border: 1px solid rgba(0, 0, 0, 0.831);
-        width: 100%;
-        text-align: center;
-        z-index: 1;
-        max-width: 250px;
-    }
+        .movie-card:hover .poster-link img,
+        .poster-link:focus-visible img {
+            transform: scale(1.045);
+            filter: brightness(0.82);
+        }
 
-    .centered-div {
-        margin-top: 5em;
-        text-align: center;
-    }
+        .poster-fallback {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 34px;
+        }
 
-    .centered-div>div {
-        display: inline-block;
-        text-align: left;
-        margin: 0 auto;
-    }
-</style>
+        .rating {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 7px;
+            background: rgba(9, 11, 16, 0.78);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+        }
 
-<body class="bgimg">
-    <div class="overlay"></div> <!-- Dark overlay -->
-    <div
-        style="text-align: center; margin-top: 3em; color: white; z-index: 1; font-family: 'Poppin', sans-serif; position: relative; z-index: 2;">
-        {% if not_found%}
-            <h1>Could not find results for your search</h1>
-        {%else%}
-        
-            <h1>Results for <b>{{movie_name}}</b></h1>
-        {%endif%}
-        
-        
-        <hr class="w3-border-green" style="margin: auto; width: 40%; margin-top: 3em;">
-    </div>
+        .rating i {
+            color: #f4b942;
+        }
 
-    <div class="centered-div">
-        <div>
-            <div class="grid-container">
-                {% for movie in results %}
-                <div class="grid-item" style="width: 250px;">
-                    <a href="/movie/{{ movie.id }}">
-                        <img src='https://image.tmdb.org/t/p/w500{{movie.poster_path}}' style="max-width: 100%;">
-                    </a>
+        .movie-info {
+            padding: 12px 2px 0;
+        }
+
+        .movie-title {
+            display: block;
+            overflow: hidden;
+            color: #f5f5f6;
+            font-family: "Manrope", sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.45;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: color 160ms ease;
+        }
+
+        .movie-title:hover {
+            color: #f4b942;
+        }
+
+        .release-date {
+            margin: 5px 0 0;
+            color: rgba(255, 255, 255, 0.53);
+            font-size: 12px;
+        }
+
+        .empty-state {
+            padding: 64px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.035);
+            text-align: center;
+        }
+
+        .empty-state i {
+            color: #f4b942;
+            font-size: 30px;
+        }
+
+        .empty-state h2 {
+            margin: 17px 0 8px;
+            font-family: "Manrope", sans-serif;
+            font-size: 22px;
+        }
+
+        .empty-state p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .empty-state a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #f4b942;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .site-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.48);
+            font-size: 12px;
+        }
+
+        .site-footer a:hover {
+            color: #fff;
+        }
+
+        .brand:focus-visible,
+        .site-nav a:focus-visible,
+        .poster-link:focus-visible,
+        .movie-title:focus-visible,
+        .empty-state a:focus-visible,
+        .site-footer a:focus-visible,
+        .search-form button:focus-visible {
+            outline: 2px solid #f4b942;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 760px) {
+            .site-header,
+            .content,
+            .site-footer {
+                width: min(100% - 40px, 600px);
+            }
+
+            .intro {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .search-form {
+                width: 100%;
+                flex-basis: auto;
+            }
+
+            .content {
+                padding-top: 50px;
+            }
+
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+                gap: 22px 14px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .site-header,
+            .content,
+            .site-footer {
+                width: calc(100% - 32px);
+            }
+
+            .site-header {
+                flex-wrap: wrap;
+                padding: 19px 0;
+            }
+
+            .brand {
+                gap: 8px;
+                font-size: 15px;
+            }
+
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .site-nav {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 16px;
+                margin-top: 14px;
+                font-size: 12px;
+            }
+
+            .content {
+                padding-top: 42px;
+            }
+
+            .movie-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .site-footer {
+                gap: 12px;
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <div class="backdrop" aria-hidden="true"{% if img %} style="background-image: url('https://image.tmdb.org/t/p/w1280{{ img }}');"{% endif %}></div>
+
+        <header class="site-header">
+            <a class="brand" href="{% url 'index' %}" aria-label="TrailerPark home">
+                <span class="brand-icon"><i class="fa fa-film" aria-hidden="true"></i></span>
+                <span>TRAILERPARK</span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="{% url 'get_all' %}">Browse</a>
+                <a href="{% url 'review' %}">Reviews</a>
+                <a href="{% url 'favorites' %}">Favorites</a>
+            </nav>
+        </header>
+
+        <section class="content" aria-labelledby="page-title">
+            <div class="intro">
+                <div>
+                    <p class="eyebrow">Search the collection</p>
+                    {% if not_found %}
+                    <h1 id="page-title">No matches found.</h1>
+                    <p class="description">We couldn’t find a film matching “{{ movie_name }}”. Try another title.</p>
+                    {% else %}
+                    <h1 id="page-title">Results for {{ movie_name }}.</h1>
+                    <p class="description">Pick a film to see its details, cast, and available trailers.</p>
+                    {% endif %}
                 </div>
+                <form class="search-form" method="post" action="{% url 'search_movie' %}" role="search">
+                    {% csrf_token %}
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input type="text" name="movie_name" value="{{ movie_name }}" placeholder="Search movies..." aria-label="Movie title" required>
+                    <button type="submit">Search</button>
+                </form>
+            </div>
+
+            {% if results %}
+            <div class="section-heading">
+                <h2>Search results</h2>
+                <span class="result-count">{{ results|length }} films</span>
+            </div>
+            <div class="movie-grid">
+                {% for movie in results %}
+                <article class="movie-card">
+                    <a class="poster-link" href="{% url 'movie_item' movie.id %}" aria-label="View {{ movie.title }}">
+                        {% if movie.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="Poster for {{ movie.title }}" loading="lazy">
+                        {% else %}
+                        <span class="poster-fallback"><i class="fa fa-film" aria-hidden="true"></i></span>
+                        {% endif %}
+                        {% if movie.vote_average %}
+                        <span class="rating"><i class="fa fa-star" aria-hidden="true"></i>{{ movie.vote_average|floatformat:1 }}</span>
+                        {% endif %}
+                    </a>
+                    <div class="movie-info">
+                        <a class="movie-title" href="{% url 'movie_item' movie.id %}">{{ movie.title }}</a>
+                        <p class="release-date">{% if movie.release_date %}{{ movie.release_date|slice:":4" }}{% else %}Release date unavailable{% endif %}</p>
+                    </div>
+                </article>
                 {% endfor %}
             </div>
-        </div>
-    </div>
+            {% elif not_found %}
+            <div class="empty-state">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <h2>No films found</h2>
+                <p>Check the spelling or try a different movie title.</p>
+                <a href="{% url 'index' %}">Back to home <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            {% endif %}
+        </section>
+
+        <footer class="site-footer">
+            <span>Made for people who love movies.</span>
+            <span>Movie data by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a></span>
+        </footer>
+    </main>
 </body>
 
 </html>

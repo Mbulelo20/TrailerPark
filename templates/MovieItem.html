@@ -2,224 +2,805 @@
 <html lang="en">
 
 <head>
-    <title>{{movie_item.title}}</title>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b10">
+    <title>{{ movie_item.title }} | TrailerPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "DM Sans", sans-serif;
+            background: #090b10;
+            color: #f7f7f8;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: #090b10;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .movie-page {
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+            isolation: isolate;
+            background: #090b10;
+        }
+
+        .backdrop {
+            position: absolute;
+            z-index: -2;
+            inset: 0 0 auto;
+            height: 760px;
+            background-position: center 30%;
+            background-size: cover;
+            opacity: 0.34;
+        }
+
+        .movie-page::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(9, 11, 16, 0.28) 0, #090b10 650px);
+            content: "";
+            pointer-events: none;
+        }
+
+        .site-header,
+        .content,
+        .site-footer {
+            width: min(1120px, calc(100% - 64px));
+            margin: 0 auto;
+        }
+
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 26px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: "Manrope", sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f4b942;
+            font-size: 16px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 13px;
+            font-weight: 600;
+            transition: border-color 160ms ease, color 160ms ease;
+        }
+
+        .back-link:hover {
+            border-color: #f4b942;
+            color: #f4b942;
+        }
+
+        .content {
+            padding: 56px 0 76px;
+        }
+
+        .movie-hero {
+            display: grid;
+            grid-template-columns: minmax(190px, 260px) minmax(0, 1fr);
+            align-items: center;
+            gap: clamp(30px, 6vw, 72px);
+            padding: 14px 0 58px;
+        }
+
+        .poster {
+            overflow: hidden;
+            aspect-ratio: 2 / 3;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 15px;
+            background: linear-gradient(145deg, #24252d, #13141a);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .poster img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .poster-fallback {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            color: rgba(255, 255, 255, 0.38);
+            font-size: 46px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 17px;
+            color: #f4b942;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.19em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 24px;
+            height: 1px;
+            background: currentColor;
+            content: "";
+        }
+
+        h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(40px, 6vw, 68px);
+            font-weight: 800;
+            letter-spacing: -0.07em;
+            line-height: 1.04;
+        }
+
+        .tagline {
+            margin: 13px 0 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        .metadata {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+            margin: 0 0 21px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+        }
+
+        .metadata span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .metadata i {
+            color: #f4b942;
+        }
+
+        .genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 21px;
+        }
+
+        .genre {
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.17);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .overview-label {
+            margin: 0 0 8px;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .overview {
+            max-width: 690px;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.67);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+        }
+
+        .section-title span {
+            color: rgba(255, 255, 255, 0.52);
+            font-size: 12px;
+        }
+
+        .trailer-section {
+            padding: 27px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 17px;
+            background: rgba(255, 255, 255, 0.035);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+        }
+
+        .trailer-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 260px;
+            gap: 22px;
+        }
+
+        .video-frame {
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 11px;
+            background: #050608;
+        }
+
+        .video-frame iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .video-empty {
+            display: grid;
+            height: 100%;
+            place-content: center;
+            gap: 10px;
+            padding: 24px;
+            color: rgba(255, 255, 255, 0.63);
+            text-align: center;
+        }
+
+        .video-empty i {
+            color: #f4b942;
+            font-size: 30px;
+        }
+
+        .video-list {
+            display: flex;
+            max-height: 360px;
+            flex-direction: column;
+            gap: 9px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .video-list h3 {
+            margin: 0 0 2px;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .video-link {
+            display: flex;
+            min-height: 56px;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.035);
+            transition: border-color 160ms ease, background 160ms ease;
+        }
+
+        .video-link:hover,
+        .video-link.active {
+            border-color: rgba(244, 185, 66, 0.58);
+            background: rgba(244, 185, 66, 0.08);
+        }
+
+        .play-icon {
+            display: grid;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(244, 185, 66, 0.14);
+            color: #f4b942;
+            font-size: 12px;
+        }
+
+        .video-copy {
+            min-width: 0;
+        }
+
+        .video-name {
+            display: block;
+            overflow: hidden;
+            font-size: 12px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .video-type {
+            display: block;
+            margin-top: 3px;
+            color: rgba(255, 255, 255, 0.51);
+            font-size: 11px;
+        }
+
+        .no-videos {
+            padding: 15px;
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            border-radius: 9px;
+            color: rgba(255, 255, 255, 0.58);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .credits {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .credit-panel {
+            min-width: 0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .credit-panel summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 19px;
+            cursor: pointer;
+            font-family: "Manrope", sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            list-style: none;
+        }
+
+        .credit-panel summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .credit-panel summary::after {
+            color: #f4b942;
+            content: "+";
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .credit-panel[open] summary::after {
+            content: "\2212";
+        }
+
+        .credit-list {
+            display: grid;
+            max-height: 360px;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 10px;
+            overflow-y: auto;
+            padding: 0 16px 16px;
+        }
+
+        .person {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 10px;
+            padding: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .person-photo {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            overflow: hidden;
+            place-items: center;
+            border-radius: 50%;
+            background: #24252d;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .person-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .person-copy {
+            min-width: 0;
+        }
+
+        .person-name {
+            display: block;
+            overflow: hidden;
+            font-size: 12px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .person-role {
+            display: block;
+            overflow: hidden;
+            margin-top: 3px;
+            color: rgba(255, 255, 255, 0.52);
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-credit {
+            grid-column: 1 / -1;
+            margin: 0;
+            padding: 4px 2px;
+            color: rgba(255, 255, 255, 0.56);
+            font-size: 13px;
+        }
+
+        .site-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.48);
+            font-size: 12px;
+        }
+
+        .site-footer a:hover {
+            color: #fff;
+        }
+
+        .brand:focus-visible,
+        .back-link:focus-visible,
+        .video-link:focus-visible,
+        .credit-panel summary:focus-visible,
+        .site-footer a:focus-visible {
+            outline: 2px solid #f4b942;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 760px) {
+            .site-header,
+            .content,
+            .site-footer {
+                width: min(100% - 40px, 600px);
+            }
+
+            .movie-hero {
+                grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
+                gap: 28px;
+            }
+
+            .trailer-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .video-list {
+                max-height: 220px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .site-header,
+            .content,
+            .site-footer {
+                width: calc(100% - 32px);
+            }
+
+            .site-header {
+                padding: 19px 0;
+            }
+
+            .brand {
+                gap: 8px;
+                font-size: 15px;
+            }
+
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .back-link {
+                padding: 8px 11px;
+                font-size: 12px;
+            }
+
+            .content {
+                padding-top: 34px;
+            }
+
+            .movie-hero {
+                grid-template-columns: 105px minmax(0, 1fr);
+                align-items: start;
+                gap: 18px;
+                padding-bottom: 38px;
+            }
+
+            .poster {
+                border-radius: 10px;
+            }
+
+            .eyebrow {
+                margin-bottom: 10px;
+                font-size: 9px;
+                letter-spacing: 0.12em;
+            }
+
+            h1 {
+                font-size: clamp(27px, 8vw, 38px);
+                letter-spacing: -0.06em;
+            }
+
+            .tagline {
+                margin: 8px 0 12px;
+                font-size: 13px;
+            }
+
+            .metadata {
+                gap: 8px 12px;
+                margin-bottom: 12px;
+                font-size: 11px;
+            }
+
+            .genres {
+                gap: 6px;
+                margin-bottom: 12px;
+            }
+
+            .genre {
+                padding: 5px 8px;
+                font-size: 10px;
+            }
+
+            .overview-label {
+                font-size: 12px;
+            }
+
+            .overview {
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .trailer-section {
+                padding: 16px;
+                border-radius: 13px;
+            }
+
+            .section-title h2 {
+                font-size: 19px;
+            }
+
+            .credits {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-top: 14px;
+            }
+
+            .credit-list {
+                grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+
+            .site-footer {
+                gap: 12px;
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
-<style>
-    body,
-    h1 {
-        font-family: "Poppins", sans-serif;
-    }
 
-    body,
-    html {
-        height: 100%;
-    }
+<body>
+    <main class="movie-page">
+        <div class="backdrop" aria-hidden="true"{% if movie_item.backdrop_path %} style="background-image: url('https://image.tmdb.org/t/p/w1280{{ movie_item.backdrop_path }}');"{% endif %}></div>
 
-    .bgimg {
-        background-image: url('https://image.tmdb.org/t/p/w500{{movie_item.backdrop_path}}');
-        min-height: 100%;
-        background-position: center;
-        background-size: cover;
-        background-attachment: fixed;
-        position: relative;
+        <header class="site-header">
+            <a class="brand" href="{% url 'index' %}" aria-label="TrailerPark home">
+                <span class="brand-icon"><i class="fa fa-film" aria-hidden="true"></i></span>
+                <span>TRAILERPARK</span>
+            </a>
+            <a class="back-link" href="{% url 'get_all' %}"><i class="fa fa-arrow-left" aria-hidden="true"></i> Browse films</a>
+        </header>
 
-    }
-
-    .bgimg::before {
-        content: "";
-        background-image: url('https://image.tmdb.org/t/p/w500{{movie_item.backdrop_path}}');
-
-        min-height: 100%;
-        background-position: center;
-        background-size: cover;
-        background-attachment: fixed;
-        filter: blur(14px);
-        -webkit-filter: blur(14px);
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-    }
-
-    .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.897);
-        /* Adjust the last value to control the darkness */
-        z-index: 0;
-    }
-
-    .grid-container {
-        display: grid;
-        grid-template-columns: auto auto auto auto;
-        justify-items: center;
-        column-gap: 4em;
-        row-gap: 2em;
-    }
-
-    .grid-item {
-        background-color: transparent;
-        border: 1px solid rgba(0, 0, 0, 0.831);
-        width: 100%;
-        text-align: center;
-        z-index: 1;
-        max-width: 250px;
-    }
-
-    .centered-div {
-        margin-top: 5em;
-        text-align: center;
-    }
-
-    .centered-div>div {
-        display: inline-block;
-        text-align: left;
-        margin: 0 auto;
-    }
-</style>
-
-<body class="bgimg">
-    <div class="overlay"></div> <!-- Dark overlay -->
-    <div class="w3-content" style="max-width:1300px">
-        <div class="" style="color: white; margin-top: 2em; padding-left: 1em;">
-            <h6 class="w3-animate-top" style="font-size: 32px; display: inline;">
-                <span><i class="fa fa-film" style="font-size: 38px;"></i> </span>{{movie_item.title}}
-            </h6>
-            <h4 class="w3-animate-top" style="display: inline;  font-size: 17px; margin-left: 1em;">
-                |<span style="margin-left: 1em;"><i class="fa fa-calendar" style="color: yellow;"></i></span>
-                {{movie_item.release_date}}
-            </h4>
-            <h4 class="w3-animate-top" style="display: inline;  font-size: 17px; margin-left: 1em;">
-                |<span style="margin-left: 1em;"><i class="fa fa-star" style="color: yellow;"></i></span>
-                {{movie_item.vote_average}}
-            </h4>
-        </div>
-        <div class="w3-row-padding w3-grayscale" style="margin-bottom:1em; margin-top: 1em;">
-
-            <div class="w3-threequarter" style="border: 2px solid green;">
-                <iframe width="100%" height="415" src="https://www.youtube.com/embed/{{defaultTrailer}}"
-                    frameborder="0" allowfullscreen>
-                </iframe>
-            </div>
-
-            <div class="w3-quarter">
-                {% for i in trailers %}
-                <div
-                    style=" padding-right: 3em; padding-left: 1em; padding-bottom: 1em; padding-top: 1em; display: block; margin-bottom: 10px; background-color: yellow; color: #222">
-                    <a href="{% url 'movie_item' movie_item.id i.key %}"
-                        style="font-size: 14px; text-decoration: none;"><b>{{i.name}}</b></a>
+        <div class="content">
+            <section class="movie-hero" aria-labelledby="movie-title">
+                <div class="poster">
+                    {% if movie_item.poster_path %}
+                    <img src="https://image.tmdb.org/t/p/w500{{ movie_item.poster_path }}" alt="Poster for {{ movie_item.title }}">
+                    {% else %}
+                    <span class="poster-fallback"><i class="fa fa-film" aria-hidden="true"></i></span>
+                    {% endif %}
                 </div>
 
-                {% endfor %}
-            </div>
-        </div>
-        <div style="margin-top: 1px; color: white;" class=" w3-display-container" style="text-align: center;">
-            <!-- <div class="w3-bar w3-border w3-light-grey"> -->
-            <button onclick="document.getElementById('id01').style.display='block'" class="w3-button">Overview</button>
-            <button onclick="document.getElementById('id02').style.display='block'" class="w3-button">Cast</button>
-            <button onclick="document.getElementById('id03').style.display='block'" class="w3-button">Director&Crew</button>
-        
-            <!-- </div> -->
-        </div>
-        <div id="id01" class="w3-modal w3-display-middle w3-animate"
-            style="background-color: rgba(0, 0, 0, 0.91);padding-bottom: 5em; padding-right: 2em;padding-left: 2em; color: wheat; width: 45%; margin-top: 10px; margin-bottom: 0;">
-        
-            <span onclick="document.getElementById('id01').style.display='none'"
-                class="w3-button w3-display-topright" style="font-size: 35px;">&times;</span>
-        
-            <div style="text-align: center; padding: 3px;">
-                {% for genre in movie_item.genres %}
-                <h6 style="display: inline; margin: 0; font-size: 24px;">
-                    <b>{{genre.name}}</b>{% if not forloop.last %} <div
-                        style="padding-left: 1em;padding-right: 1em;display: inline">|</div> {% endif %}
-                </h6>
-                {%endfor%}
-                <hr class="w3-border-green" style="margin: auto; width: 40%; margin-top: 1em;margin-bottom: 1em;">
-        
-                <h6 style=" margin: 0; font-size: 20px;">
-                    <b> {{movie_item.overview}}</b>
-                </h6>
-            </div>
-        
-        </div>
-        <div id="id02" class="w3-modal w3-display-middle w3-animate"
-            style="background-color: rgba(0, 0, 0, 0.91);padding-bottom: 5em; padding-right: 2em;padding-left: 2em; color: wheat; width: 45%; margin-top: 10px; margin-bottom: 0;">
-        
-            <span onclick="document.getElementById('id02').style.display='none'"
-                class="w3-button w3-display-topright" style="font-size: 35px;">&times;</span>
-        
-        
-            <div style=" padding: 3px;">
-                {% for actor in movie_item.credits.cast %}
-                <div style=" margin: 0; font-size: 20px;">
-                    <div style="display: inline;">
-                        <img src='https://image.tmdb.org/t/p/w185/{{actor.profile_path}}' style="max-width: 50px;">
-                    </div>
-                    <div style="display: inline; font-size: 18px;">
-                        <b>{{actor.name}}</b>
-                    </div>
-                    <div style="display: inline; font-size: 14px;">
-                        {{actor.character}}
-                    </div>
-        
-                </div>
-                {%endfor%}
-        
-            </div>
-        
-        </div>
-        <div id="id03" class="w3-modal w3-display-middle w3-animate"
-            style="background-color: rgba(0, 0, 0, 0.91);padding-bottom: 5em; padding-right: 2em;padding-left: 2em; color: wheat; width: 45%; margin-top: 10px; margin-bottom: 0;">
-        
-            <span onclick="document.getElementById('id03').style.display='none'"
-                class="w3-button w3-display-topright" style="font-size: 35px;">&times;</span>
-        
-        
-            <div style=" padding: 3px;">
-                <!-- {{movie_item.credits.crew}} -->
-                {% for c in movie_item.credits.crew %}
-                <div style=" margin: 0; font-size: 20px;">
-                    <!-- {{c}} -->
-                    {% if c.job == 'Director'%}
-        
-                    <div>
-                        <b>{{c.name}}</b>
-                    </div>
-                    <div>
-                        <h5>{{c.job}}</h5>
-                    </div>
-                </div>
-                {%endif%}
-                {% if c.job == 'Producer'%}
-        
-                <div>
-                    <b>{{c.name}}</b>
-                </div>
-                <div>
-                    <h5>{{c.job}}</h5>
-                </div>
-        
-                {%endif%}
-                
-        
-            </div>
-            {%endfor%}
-        
-        </div>
-    </div>
-    
-   
+                <div class="movie-copy">
+                    <p class="eyebrow">Movie details</p>
+                    <h1 id="movie-title">{{ movie_item.title }}</h1>
+                    {% if movie_item.tagline %}<p class="tagline">{{ movie_item.tagline }}</p>{% endif %}
 
+                    <div class="metadata">
+                        {% if movie_item.release_date %}
+                        <span><i class="fa fa-calendar" aria-hidden="true"></i>{{ movie_item.release_date|slice:":4" }}</span>
+                        {% endif %}
+                        {% if movie_item.vote_average %}
+                        <span><i class="fa fa-star" aria-hidden="true"></i>{{ movie_item.vote_average|floatformat:1 }} / 10</span>
+                        {% endif %}
+                        {% if movie_item.runtime %}
+                        <span><i class="fa fa-clock-o" aria-hidden="true"></i>{{ movie_item.runtime }} min</span>
+                        {% endif %}
+                    </div>
+
+                    {% if movie_item.genres %}
+                    <div class="genres" aria-label="Genres">
+                        {% for genre in movie_item.genres %}
+                        <span class="genre">{{ genre.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <h2 class="overview-label">Overview</h2>
+                    <p class="overview">{% if movie_item.overview %}{{ movie_item.overview }}{% else %}No overview is available for this film yet.{% endif %}</p>
+                </div>
+            </section>
+
+            <section class="trailer-section" aria-labelledby="trailer-heading">
+                <div class="section-title">
+                    <h2 id="trailer-heading">Watch a trailer</h2>
+                    {% if trailers %}<span>{{ trailers|length }} videos</span>{% endif %}
+                </div>
+                <div class="trailer-layout">
+                    <div class="video-frame">
+                        {% if defaultTrailer %}
+                        <iframe
+                            src="https://www.youtube.com/embed/{{ defaultTrailer }}"
+                            title="Video for {{ movie_item.title }}"
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen>
+                        </iframe>
+                        {% else %}
+                        <div class="video-empty">
+                            <i class="fa fa-film" aria-hidden="true"></i>
+                            <span>No trailer is available for this film yet.</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <aside class="video-list" aria-label="Available trailers">
+                        <h3>Videos</h3>
+                        {% for video in trailers %}
+                        <a class="video-link{% if video.key == defaultTrailer %} active{% endif %}"
+                            href="{% url 'movie_item' movie_item.id video.key %}">
+                            <span class="play-icon"><i class="fa fa-play" aria-hidden="true"></i></span>
+                            <span class="video-copy">
+                                <span class="video-name">{{ video.name }}</span>
+                                <span class="video-type">{{ video.type }}</span>
+                            </span>
+                        </a>
+                        {% empty %}
+                        <div class="no-videos">There are no trailers or teasers available right now.</div>
+                        {% endfor %}
+                    </aside>
+                </div>
+            </section>
+
+            <section class="credits" aria-label="Cast and crew">
+                <details class="credit-panel">
+                    <summary>Cast</summary>
+                    <div class="credit-list">
+                        {% for actor in movie_item.credits.cast|slice:":12" %}
+                        <div class="person">
+                            <span class="person-photo">
+                                {% if actor.profile_path %}
+                                <img src="https://image.tmdb.org/t/p/w185{{ actor.profile_path }}" alt="" loading="lazy">
+                                {% else %}
+                                <i class="fa fa-user" aria-hidden="true"></i>
+                                {% endif %}
+                            </span>
+                            <span class="person-copy">
+                                <span class="person-name">{{ actor.name }}</span>
+                                <span class="person-role">{{ actor.character }}</span>
+                            </span>
+                        </div>
+                        {% empty %}
+                        <p class="empty-credit">Cast information is unavailable.</p>
+                        {% endfor %}
+                    </div>
+                </details>
+
+                <details class="credit-panel">
+                    <summary>Director &amp; producers</summary>
+                    <div class="credit-list">
+                        {% for crew_member in movie_item.credits.crew %}
+                        {% if crew_member.job == "Director" or crew_member.job == "Producer" %}
+                        <div class="person">
+                            <span class="person-photo"><i class="fa fa-user" aria-hidden="true"></i></span>
+                            <span class="person-copy">
+                                <span class="person-name">{{ crew_member.name }}</span>
+                                <span class="person-role">{{ crew_member.job }}</span>
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% empty %}
+                        <p class="empty-credit">Crew information is unavailable.</p>
+                        {% endfor %}
+                    </div>
+                </details>
+            </section>
+        </div>
+
+        <footer class="site-footer">
+            <span>Made for people who love movies.</span>
+            <span>Movie data by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a></span>
+        </footer>
+    </main>
 </body>
 
 </html>
