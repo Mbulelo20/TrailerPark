@@ -229,6 +229,96 @@
             background: #ffd16b;
         }
 
+        .filter-panel {
+            margin: -12px 0 42px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            background: rgba(18, 20, 26, 0.68);
+            backdrop-filter: blur(12px);
+        }
+
+        .filter-fields {
+            display: grid;
+            grid-template-columns: minmax(150px, 1.2fr) minmax(130px, 0.8fr) minmax(170px, 1fr) auto;
+            align-items: end;
+            gap: 13px;
+        }
+
+        .filter-field {
+            display: grid;
+            min-width: 0;
+            gap: 7px;
+        }
+
+        .filter-field label {
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .filter-field select,
+        .filter-field input {
+            width: 100%;
+            min-height: 42px;
+            padding: 0 11px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            outline: 0;
+            background: #15171e;
+            color: #f7f7f8;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .filter-field select:focus,
+        .filter-field input:focus {
+            border-color: #f4b942;
+            box-shadow: 0 0 0 3px rgba(244, 185, 66, 0.12);
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .filter-submit {
+            min-height: 42px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #f4b942;
+            color: #17130b;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .filter-submit:hover {
+            background: #ffd16b;
+        }
+
+        .filter-clear {
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .filter-clear:hover {
+            color: #f4b942;
+        }
+
+        .filter-error {
+            margin: 12px 0 0;
+            color: #ffd16b;
+            font-size: 12px;
+        }
+
         .section-heading {
             display: flex;
             align-items: center;
@@ -438,6 +528,8 @@
         .poster-link:focus-visible,
         .movie-title:focus-visible,
         .page-link:focus-visible,
+        .filter-clear:focus-visible,
+        .filter-submit:focus-visible,
         .empty-state a:focus-visible,
         .site-footer a:focus-visible {
             outline: 2px solid #f4b942;
@@ -460,6 +552,10 @@
             .search-form {
                 width: 100%;
                 flex-basis: auto;
+            }
+
+            .filter-fields {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .content {
@@ -508,6 +604,20 @@
 
             .movie-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .filter-panel {
+                margin-top: -4px;
+                padding: 14px;
+            }
+
+            .filter-fields {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .filter-actions {
+                justify-content: space-between;
             }
 
             .pagination {
@@ -575,9 +685,44 @@
                 </form>
             </div>
 
+            <form class="filter-panel" method="get" action="{% url 'get_all' %}">
+                <div class="filter-fields">
+                    <div class="filter-field">
+                        <label for="filter-genre">Genre</label>
+                        <select id="filter-genre" name="genre">
+                            <option value="">All genres</option>
+                            {% for genre_id, genre_name in genres %}
+                            <option value="{{ genre_id }}"{% if selected_genre == genre_id %} selected{% endif %}>{{ genre_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="filter-year">Release year</label>
+                        <input id="filter-year" type="number" name="year" min="1870" max="{{ max_year }}" value="{{ selected_year }}" placeholder="Any year">
+                    </div>
+                    <div class="filter-field">
+                        <label for="filter-sort">Sort by</label>
+                        <select id="filter-sort" name="sort">
+                            {% for sort_value, sort_label in sort_options %}
+                            <option value="{{ sort_value }}"{% if selected_sort == sort_value %} selected{% endif %}>{{ sort_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="filter-submit" type="submit">Apply filters</button>
+                        {% if selected_genre or selected_year or selected_sort != "popularity.desc" %}
+                        <a class="filter-clear" href="{% url 'get_all' %}">Clear</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if filter_error %}
+                <p class="filter-error" role="status">One or more filter values were invalid and have been ignored.</p>
+                {% endif %}
+            </form>
+
             {% if results %}
             <div class="section-heading">
-                <h2>Popular picks</h2>
+                <h2>Movies</h2>
                 <span class="result-count">{{ results|length }} films on this page</span>
             </div>
             <div class="movie-grid">
@@ -603,7 +748,7 @@
             {% if total_pages > 1 %}
             <nav class="pagination" aria-label="Movie pages">
                 {% if has_previous %}
-                <a class="page-link" href="?page={{ previous_page }}" aria-label="Go to page {{ previous_page }}">
+                <a class="page-link" href="{{ previous_url }}" aria-label="Go to page {{ previous_page }}">
                     <i class="fa fa-arrow-left" aria-hidden="true"></i> Previous
                 </a>
                 {% else %}
@@ -613,7 +758,7 @@
                 <span class="page-count">Page <strong>{{ current_page }}</strong> of {{ total_pages }}</span>
 
                 {% if has_next %}
-                <a class="page-link" href="?page={{ next_page }}" aria-label="Go to page {{ next_page }}">
+                <a class="page-link" href="{{ next_url }}" aria-label="Go to page {{ next_page }}">
                     Next <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
                 {% else %}
